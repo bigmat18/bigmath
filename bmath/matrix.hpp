@@ -136,10 +136,6 @@ public:
         return *this;
     }
 
-    constexpr Matrix operator-() const {
-        return Matrix(Tensor<T, N, M>::operator-());
-    }
-
     // ===== Transpose =====
 
     constexpr Matrix<T, M, N> transpose() const noexcept {
@@ -394,4 +390,8 @@ using Mat2i = Matrix<int, 2, 2>;
 using Mat3i = Matrix<int, 3, 3>;
 using Mat4i = Matrix<int, 4, 4>;
 
-}
+using Mat2u = Matrix<unsigned int, 2, 2>;
+using Mat3u = Matrix<unsigned int, 3, 3>;
+using Mat4u = Matrix<unsigned int, 4, 4>;
+
+} // namespace bmath

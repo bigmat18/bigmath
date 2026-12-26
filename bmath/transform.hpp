@@ -63,7 +63,7 @@ Matrix<T, 4, 4> view(const Vector<T, 3>& eye,
                      const Vector<T, 3>& center,
                      const Vector<T, 3>& up) 
 {
-    Vector<T, 3> f = normalize(Vector<T, 3>(center - eye)); // Forward
+    Vector<T, 3> f = normalize(center - eye);      // Forward
     Vector<T, 3> s = normalize(cross(f, up));      // Right
     Vector<T, 3> u = cross(s, f);                  // True Up
 

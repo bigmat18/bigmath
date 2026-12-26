@@ -23,6 +23,18 @@ int main() {
     // C++23 multidimensional subscript operator[] and operator()
     std::println("m(0, 1) = {}, m[2, 2] = {}", m(0, 1), m[2, 2]);
 
+    // Arithmetic preserves Matrix type & raw data pointer access
+    auto m_sum = m + id;
+    auto m_scaled = 2.0f * m;
+    static_assert(std::is_same_v<decltype(m_sum), Mat3f>);
+    static_assert(std::is_same_v<decltype(m_scaled), Mat3f>);
+    static_assert(std::is_same_v<decltype(-m), Mat3f>);
+    std::println("m.data()[0] = {}, value_ptr(m_scaled)[0] = {}", m.data()[0], value_ptr(m_scaled)[0]);
+
+    // Unsigned matrix alias
+    Mat2u u_mat{{1u, 2u}, {3u, 4u}};
+    std::cout << "Mat2u:\n" << u_mat << "\n";
+
     // Transpose & Matrix multiplication
     Matrix<float, 2, 3> rect{
         {1.0f, 2.0f, 3.0f},

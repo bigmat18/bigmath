@@ -39,6 +39,16 @@ int main() {
     custom.af(0.8f);
     std::cout << "custom after mutation: " << custom << "\n";
 
+    // Arithmetic operators (RGB channels only, alpha preserved)
+    Color yellow = red + green;
+    Color cyan = Color::white() - red;
+    Color dimmed = yellow * 0.5f;
+    Color brightened = dimmed / 0.5f;
+    std::cout << "red + green:    " << yellow << "\n";
+    std::cout << "white - red:    " << cyan << "\n";
+    std::cout << "yellow * 0.5:   " << dimmed << "\n";
+    std::cout << "dimmed / 0.5:   " << brightened << "\n";
+
     // Equality comparison
     std::println("Color::red() == Color(255, 0, 0, 255): {}", Color::red() == Color(255, 0, 0, 255));
 

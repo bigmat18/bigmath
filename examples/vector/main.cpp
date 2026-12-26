@@ -13,14 +13,36 @@ int main() {
     std::cout << "a = " << a << ", b = " << b << "\n";
     std::println("a components: x={}, y={}, z={}", a.x(), a.y(), a.z());
 
-    // Arithmetic (inherited from Tensor / Matrix)
-    Vec3f sum = a + b;
-    Vec3f diff = b - a;
-    Vec3f scaled = a * 2.5f;
+    // Arithmetic preserves derived Vector type (no casts needed for template deduction)
+    auto sum = a + b;
+    auto diff = b - a;
+    auto scaled = a * 2.5f;
+    auto neg = -a;
+    static_assert(std::is_same_v<decltype(sum), Vec3f>);
+    static_assert(std::is_same_v<decltype(diff), Vec3f>);
+    static_assert(std::is_same_v<decltype(scaled), Vec3f>);
+    static_assert(std::is_same_v<decltype(2.5f * a), Vec3f>);
+    static_assert(std::is_same_v<decltype(neg), Vec3f>);
+
     std::cout << "a + b = " << sum << "\n";
     std::cout << "b - a = " << diff << "\n";
     std::cout << "a * 2.5 = " << scaled << "\n";
-    std::cout << "-a = " << -a << "\n";
+    std::cout << "-a = " << neg << "\n";
+
+    // Direct expression passing to vector template functions (e.g. Gram-Schmidt)
+    Vec3f tangent{1.0f, 1.0f, 0.0f};
+    Vec3f normal{0.0f, 1.0f, 0.0f};
+    Vec3f ortho_t = normalize(tangent - normal * dot(normal, tangent));
+    std::cout << "Gram-Schmidt ortho tangent = " << ortho_t << "\n";
+
+    // Raw data pointer access (.data() and value_ptr)
+    const float* raw_a = a.data();
+    const float* ptr_b = value_ptr(b);
+    std::println("a.data()[0] = {}, value_ptr(b)[2] = {}", raw_a[0], ptr_b[2]);
+
+    // Unsigned vector aliases
+    Vec3u indices{0u, 1u, 2u};
+    std::cout << "Vec3u indices = " << indices << "\n";
 
     // Geometric operations
     std::println("dot(a, b) = {}", dot(a, b));

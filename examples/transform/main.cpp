@@ -35,10 +35,12 @@ int main() {
     Mat3f rot2d = rotate(radians(90.0f));
     std::cout << "2D rotate(90deg) * (1, 0, 1) = " << (rot2d * Vec3f{1.0f, 0.0f, 1.0f}) << "\n";
 
-    // Camera view, perspective, and orthographic projections
+    // Camera view (with vector expression directly passed), perspective, and orthographic projections
+    Vec3f cam_pos{0.0f, 0.0f, 5.0f};
+    Vec3f cam_front{0.0f, 0.0f, -1.0f};
     Mat4f view_mat = view(
-        Vec3f{0.0f, 0.0f, 5.0f},  // eye
-        Vec3f{0.0f, 0.0f, 0.0f},  // center
+        cam_pos,                  // eye
+        cam_pos + cam_front,      // center (expression deduced directly as Vec3f)
         Vec3f{0.0f, 1.0f, 0.0f}   // up
     );
     Mat4f proj_persp = perspective(radians(60.0f), 16.0f / 9.0f, 0.1f, 100.0f);

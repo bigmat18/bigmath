@@ -95,10 +95,6 @@ public:
         *this *= inv_len;
         return *this;
     }
-
-    constexpr Vector operator-() const {
-        return Vector(Matrix<T, N, 1>::operator-());
-    }
 };
 
 // =========================================================================
@@ -185,5 +181,10 @@ using Vec1i = Vector<int, 1>;
 using Vec2i = Vector<int, 2>;
 using Vec3i = Vector<int, 3>;
 using Vec4i = Vector<int, 4>;
+
+using Vec1u = Vector<unsigned int, 1>;
+using Vec2u = Vector<unsigned int, 2>;
+using Vec3u = Vector<unsigned int, 3>;
+using Vec4u = Vector<unsigned int, 4>;
 
 } // namespace bmath

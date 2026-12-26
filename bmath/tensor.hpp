@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cmath>
+#include <concepts>
 #include <cstddef>
 #include <type_traits>
 #include <utility>
@@ -14,6 +15,8 @@ namespace bmath {
 template<typename T, std::size_t...Ds>
 class Tensor {
 public:
+    using value_type = T;
+    using tensor_type = Tensor<T, Ds...>;
     static constexpr std::size_t TotalSize = (1 * ... * Ds);
 
 protected:
@@ -45,128 +48,72 @@ public:
         return m_Data[i];
     }
 
-    // ===== Tensor x Tensor operations =====   
-    constexpr Tensor<T, Ds...>& operator+=(const Tensor<T, Ds...>& t) {
-        for (std::size_t i = 0; i < TotalSize; ++i)
-            this->m_Data[i] += t.m_Data[i];
+    constexpr T* data() noexcept { return m_Data.data(); }
+    constexpr const T* data() const noexcept { return m_Data.data(); }
 
-        return *this;
+    // ===== Tensor x Tensor operations =====
+    template<typename Self>
+    constexpr Self& operator+=(this Self& self, const Tensor<T, Ds...>& t) {
+        for (std::size_t i = 0; i < TotalSize; ++i)
+            self.data()[i] += t.data()[i];
+        return self;
     }
 
-    constexpr Tensor<T, Ds...>& operator-=(const Tensor<T, Ds...>& t) {
+    template<typename Self>
+    constexpr Self& operator-=(this Self& self, const Tensor<T, Ds...>& t) {
         for (std::size_t i = 0; i < TotalSize; ++i)
-            this->m_Data[i] -= t.m_Data[i];
-        return *this;
+            self.data()[i] -= t.data()[i];
+        return self;
     }
 
-    constexpr Tensor<T, Ds...>& operator^=(const Tensor<T, Ds...>& t) {
+    template<typename Self>
+    constexpr Self& operator^=(this Self& self, const Tensor<T, Ds...>& t) {
         for (std::size_t i = 0; i < TotalSize; ++i)
-            this->m_Data[i] *= t.m_Data[i];
-        return *this;
+            self.data()[i] *= t.data()[i];
+        return self;
     }
 
-    constexpr Tensor<T, Ds...>& operator/=(const Tensor<T, Ds...>& t) {
+    template<typename Self>
+    constexpr Self& operator/=(this Self& self, const Tensor<T, Ds...>& t) {
         for (std::size_t i = 0; i < TotalSize; ++i)
-            this->m_Data[i] /= t.m_Data[i];
-        return *this;
+            self.data()[i] /= t.data()[i];
+        return self;
     }
 
     // ===== Tensor x Scalar operations =====
-    constexpr Tensor<T, Ds...>& operator+=(const T& v) {
+    template<typename Self>
+    constexpr Self& operator+=(this Self& self, const T& v) {
         for (std::size_t i = 0; i < TotalSize; ++i)
-            this->m_Data[i] += v;
-
-        return *this;
+            self.data()[i] += v;
+        return self;
     }
 
-    constexpr Tensor<T, Ds...>& operator-=(const T& v) {
+    template<typename Self>
+    constexpr Self& operator-=(this Self& self, const T& v) {
         for (std::size_t i = 0; i < TotalSize; ++i)
-            this->m_Data[i] -= v;
-        return *this;
+            self.data()[i] -= v;
+        return self;
     }
 
-    constexpr Tensor<T, Ds...>& operator*=(const T& v) {
+    template<typename Self>
+    constexpr Self& operator*=(this Self& self, const T& v) {
         for (std::size_t i = 0; i < TotalSize; ++i)
-            this->m_Data[i] *= v;
-        return *this;
+            self.data()[i] *= v;
+        return self;
     }
 
-    constexpr Tensor<T, Ds...>& operator/=(const T& v) {
+    template<typename Self>
+    constexpr Self& operator/=(this Self& self, const T& v) {
         for (std::size_t i = 0; i < TotalSize; ++i)
-            this->m_Data[i] /= v;
-        return *this;
+            self.data()[i] /= v;
+        return self;
     }
 
-    constexpr Tensor<T, Ds...> operator-() const {
-        Tensor<T, Ds...> result;
+    template<typename Self>
+    constexpr Self operator-(this const Self& self) {
+        Self result{};
         for (std::size_t i = 0; i < TotalSize; ++i)
-            result.m_Data[i] = -this->m_Data[i];
-        return result;
-    }
-
-    // ===== Binary arithmetic operators with Tensor =====
-    friend constexpr Tensor<T, Ds...> operator+(Tensor<T, Ds...> a, const Tensor<T, Ds...>& b) {
-        a += b;
-        return a;
-    }
-
-    friend constexpr Tensor<T, Ds...> operator-(Tensor<T, Ds...> a, const Tensor<T, Ds...>& b) {
-        a -= b;
-        return a;
-    }
-
-    friend constexpr Tensor<T, Ds...> operator^(Tensor<T, Ds...> a, const Tensor<T, Ds...>& b) {
-        a ^= b;
-        return a;
-    }
-
-    friend constexpr Tensor<T, Ds...> operator/(Tensor<T, Ds...> a, const Tensor<T, Ds...>& b) {
-        a /= b;
-        return a;
-    }
-
-    // ===== Binary arithmetic operators with scalar =====
-    friend constexpr Tensor<T, Ds...> operator+(Tensor<T, Ds...> a, const T& v) {
-        a += v;
-        return a;
-    }
-
-    friend constexpr Tensor<T, Ds...> operator+(const T& v, Tensor<T, Ds...> a) {
-        a += v;
-        return a;
-    }
-
-    friend constexpr Tensor<T, Ds...> operator-(Tensor<T, Ds...> a, const T& v) {
-        a -= v;
-        return a;
-    }
-
-    friend constexpr Tensor<T, Ds...> operator-(const T& v, const Tensor<T, Ds...>& a) {
-        Tensor<T, Ds...> result;
-        for (std::size_t i = 0; i < TotalSize; ++i)
-            result.m_Data[i] = v - a.m_Data[i];
-        return result;
-    }
-
-    friend constexpr Tensor<T, Ds...> operator*(Tensor<T, Ds...> a, const T& v) {
-        a *= v;
-        return a;
-    }
-
-    friend constexpr Tensor<T, Ds...> operator*(const T& v, Tensor<T, Ds...> a) {
-        a *= v;
-        return a;
-    }
-
-    friend constexpr Tensor<T, Ds...> operator/(Tensor<T, Ds...> a, const T& v) {
-        a /= v;
-        return a;
-    }
-
-    friend constexpr Tensor<T, Ds...> operator/(const T& v, const Tensor<T, Ds...>& a) {
-        Tensor<T, Ds...> result;
-        for (std::size_t i = 0; i < TotalSize; ++i)
-            result.m_Data[i] = v / a.m_Data[i];
+            result.data()[i] = -self.data()[i];
         return result;
     }
 
@@ -194,4 +141,126 @@ public:
     }
 };
 
+namespace detail {
+
+template<typename T, std::size_t... Ds>
+void is_tensor_helper(const Tensor<T, Ds...>&);
+
+template<typename Derived>
+concept TensorDerived = requires(const Derived& d) {
+    is_tensor_helper(d);
+};
+
+template<typename A, typename B>
+concept CompatibleTensors =
+    TensorDerived<A> && TensorDerived<B> &&
+    std::same_as<typename A::tensor_type, typename B::tensor_type> &&
+    (std::derived_from<A, B> || std::derived_from<B, A>);
+
+} // namespace detail
+
+// ===== Raw Data Pointer Access =====
+
+template<typename T, std::size_t... Ds>
+constexpr T* value_ptr(Tensor<T, Ds...>& t) noexcept {
+    return t.data();
 }
+
+template<typename T, std::size_t... Ds>
+constexpr const T* value_ptr(const Tensor<T, Ds...>& t) noexcept {
+    return t.data();
+}
+
+// ===== Binary Arithmetic Operators (preserve derived type: Tensor / Matrix / Vector) =====
+
+template<typename A, typename B>
+    requires detail::CompatibleTensors<A, B>
+constexpr auto operator+(const A& a, const B& b) {
+    using Result = std::conditional_t<std::derived_from<A, B>, A, B>;
+    Result res(a);
+    res += b;
+    return res;
+}
+
+template<typename A, typename B>
+    requires detail::CompatibleTensors<A, B>
+constexpr auto operator-(const A& a, const B& b) {
+    using Result = std::conditional_t<std::derived_from<A, B>, A, B>;
+    Result res(a);
+    res -= b;
+    return res;
+}
+
+template<typename A, typename B>
+    requires detail::CompatibleTensors<A, B>
+constexpr auto operator^(const A& a, const B& b) {
+    using Result = std::conditional_t<std::derived_from<A, B>, A, B>;
+    Result res(a);
+    res ^= b;
+    return res;
+}
+
+template<typename A, typename B>
+    requires detail::CompatibleTensors<A, B>
+constexpr auto operator/(const A& a, const B& b) {
+    using Result = std::conditional_t<std::derived_from<A, B>, A, B>;
+    Result res(a);
+    res /= b;
+    return res;
+}
+
+// ===== Binary Arithmetic Operators with Scalar =====
+
+template<detail::TensorDerived Derived>
+constexpr Derived operator+(Derived a, const typename Derived::value_type& v) {
+    a += v;
+    return a;
+}
+
+template<detail::TensorDerived Derived>
+constexpr Derived operator+(const typename Derived::value_type& v, Derived a) {
+    a += v;
+    return a;
+}
+
+template<detail::TensorDerived Derived>
+constexpr Derived operator-(Derived a, const typename Derived::value_type& v) {
+    a -= v;
+    return a;
+}
+
+template<detail::TensorDerived Derived>
+constexpr Derived operator-(const typename Derived::value_type& v, const Derived& a) {
+    Derived result{};
+    for (std::size_t i = 0; i < Derived::TotalSize; ++i)
+        result.data()[i] = v - a.data()[i];
+    return result;
+}
+
+template<detail::TensorDerived Derived>
+constexpr Derived operator*(Derived a, const typename Derived::value_type& v) {
+    a *= v;
+    return a;
+}
+
+template<detail::TensorDerived Derived>
+constexpr Derived operator*(const typename Derived::value_type& v, Derived a) {
+    a *= v;
+    return a;
+}
+
+template<detail::TensorDerived Derived>
+constexpr Derived operator/(Derived a, const typename Derived::value_type& v) {
+    a /= v;
+    return a;
+}
+
+template<detail::TensorDerived Derived>
+constexpr Derived operator/(const typename Derived::value_type& v, const Derived& a) {
+    Derived result{};
+    for (std::size_t i = 0; i < Derived::TotalSize; ++i)
+        result.data()[i] = v / a.data()[i];
+    return result;
+}
+
+} // namespace bmath

@@ -83,6 +83,70 @@ public:
     static constexpr Color red()   noexcept { return Color(0xFF0000FF); }
     static constexpr Color green() noexcept { return Color(0x00FF00FF); }
     static constexpr Color blue()  noexcept { return Color(0x0000FFFF); }
+
+    constexpr Color& operator+=(const Color& color) noexcept {
+        r(static_cast<uint8_t>(std::min(255, static_cast<int>(r()) + static_cast<int>(color.r()))));
+        g(static_cast<uint8_t>(std::min(255, static_cast<int>(g()) + static_cast<int>(color.g()))));
+        b(static_cast<uint8_t>(std::min(255, static_cast<int>(b()) + static_cast<int>(color.b()))));
+        return *this;
+    }
+
+    constexpr Color& operator-=(const Color& color) noexcept {
+        r(static_cast<uint8_t>(std::max(0, static_cast<int>(r()) - static_cast<int>(color.r()))));
+        g(static_cast<uint8_t>(std::max(0, static_cast<int>(g()) - static_cast<int>(color.g()))));
+        b(static_cast<uint8_t>(std::max(0, static_cast<int>(b()) - static_cast<int>(color.b()))));
+        return *this;
+    }
+
+    constexpr Color& operator*=(const Color& color) noexcept {
+        auto mul = [](uint8_t lhs, uint8_t rhs) constexpr -> uint8_t {
+            return static_cast<uint8_t>((static_cast<int>(lhs) * static_cast<int>(rhs) + 127) / 255);
+        };
+        r(mul(r(), color.r()));
+        g(mul(g(), color.g()));
+        b(mul(b(), color.b()));
+        return *this;
+    }
+
+    constexpr Color& operator/=(const Color& color) noexcept {
+        auto div = [](uint8_t lhs, uint8_t rhs) constexpr -> uint8_t {
+            if (rhs == 0) return lhs == 0 ? 0 : 255;
+            return static_cast<uint8_t>(std::min(255, (static_cast<int>(lhs) * 255 + rhs / 2) / static_cast<int>(rhs)));
+        };
+        r(div(r(), color.r()));
+        g(div(g(), color.g()));
+        b(div(b(), color.b()));
+        return *this;
+    }
+
+    constexpr Color& operator*=(float s) noexcept {
+        rf(rf() * s);
+        gf(gf() * s);
+        bf(bf() * s);
+        return *this;
+    }
+
+    constexpr Color& operator/=(float s) noexcept {
+        if (s == 0.0f) {
+            r(r() == 0 ? 0 : 255);
+            g(g() == 0 ? 0 : 255);
+            b(b() == 0 ? 0 : 255);
+            return *this;
+        }
+        rf(rf() / s);
+        gf(gf() / s);
+        bf(bf() / s);
+        return *this;
+    }
+
+    constexpr Color operator+(const Color& color) const noexcept { Color c = *this; return c += color; }
+    constexpr Color operator-(const Color& color) const noexcept { Color c = *this; return c -= color; }
+    constexpr Color operator*(const Color& color) const noexcept { Color c = *this; return c *= color; }
+    constexpr Color operator/(const Color& color) const noexcept { Color c = *this; return c /= color; }
+    constexpr Color operator*(float s)            const noexcept { Color c = *this; return c *= s; }
+    constexpr Color operator/(float s)            const noexcept { Color c = *this; return c /= s; }
+
+    friend constexpr Color operator*(float s, const Color& color) noexcept { return color * s; }
 };
 
 inline std::ostream& operator<<(std::ostream& os, const Color& c) {

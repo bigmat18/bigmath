@@ -14,10 +14,11 @@ All headers live in [`bmath/`](bmath/) under the `bmath` namespace and are insta
 
 | Header | Description | Example |
 | :--- | :--- | :--- |
+| [`bmath.hpp`](bmath/bmath.hpp) | Umbrella header including all `bmath` modules (`#include <bmath/bmath.hpp>`). | — |
 | [`common.hpp`](bmath/common.hpp) | Common math utilities: `random<T>()`, `radians()`, and `degrees()`. | [`examples/transform/`](examples/transform/) |
-| [`tensor.hpp`](bmath/tensor.hpp) | Compile-time N-dimensional `Tensor<T, Ds...>` with element-wise arithmetic, Hadamard product (`^`), scalar ops, `random()`, and `near_zero()`. | [`examples/tensor/`](examples/tensor/) |
-| [`matrix.hpp`](bmath/matrix.hpp) | Fixed-size `Matrix<T, N, M>` built on `Tensor` with multiplication, `transpose()`, `determinant()`, `inverse()` (`core::Result`), and `Mat{2,3,4}{f,d,i}` aliases. | [`examples/matrix/`](examples/matrix/) |
-| [`vector.hpp`](bmath/vector.hpp) | Column `Vector<T, N>` built on `Matrix` with `.x()/.y()/.z()/.w()`, `dot()`, `cross()`, `length()`, `normalize()`, `distance()`, and `Vec{1..4}{f,d,i}` aliases. | [`examples/vector/`](examples/vector/) |
+| [`tensor.hpp`](bmath/tensor.hpp) | Compile-time N-dimensional `Tensor<T, Ds...>` with type-preserving arithmetic, Hadamard product (`^`), scalar ops, `.data()` / `value_ptr()`, `random()`, and `near_zero()`. | [`examples/tensor/`](examples/tensor/) |
+| [`matrix.hpp`](bmath/matrix.hpp) | Fixed-size `Matrix<T, N, M>` built on `Tensor` with multiplication, `transpose()`, `determinant()`, `inverse()` (`core::Result`), and `Mat{2,3,4}{f,d,i,u}` aliases. | [`examples/matrix/`](examples/matrix/) |
+| [`vector.hpp`](bmath/vector.hpp) | Column `Vector<T, N>` built on `Matrix` with `.x()/.y()/.z()/.w()`, `dot()`, `cross()`, `length()`, `normalize()`, `distance()`, and `Vec{1..4}{f,d,i,u}` aliases. | [`examples/vector/`](examples/vector/) |
 | [`transform.hpp`](bmath/transform.hpp) | 2D/3D affine and camera transforms: `translate()`, `scale()`, `rotate()`, `view()`, `perspective()`, and `ortho()`. | [`examples/transform/`](examples/transform/) |
 | [`color.hpp`](bmath/color.hpp) | Packed 32-bit RGBA `Color` with `uint8_t`, clamped `int`, normalized `float` `[0.0, 1.0]` constructors/accessors, and predefined colors. | [`examples/color/`](examples/color/) |
 
@@ -26,9 +27,7 @@ All headers live in [`bmath/`](bmath/) under the `bmath` namespace and are insta
 ### Quick Glance
 
 ```cpp
-#include <bmath/vector.hpp>
-#include <bmath/matrix.hpp>
-#include <bmath/color.hpp>
+#include <bmath/bmath.hpp> // Or include individual headers like <bmath/vector.hpp>
 
 using namespace bmath;
 
