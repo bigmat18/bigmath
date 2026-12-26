@@ -10,14 +10,16 @@ A lightweight, header-only C++ math utility library providing fixed-size tensors
 
 ## Features
 
-All headers live in [`bigmath/`](bigmath/) under the `bmath` namespace and are installed under `<bmath/...>`:
+All headers live in [`bmath/`](bmath/) under the `bmath` namespace and are installed under `<bmath/...>`:
 
 | Header | Description | Example |
 | :--- | :--- | :--- |
-| [`tensor.hpp`](bigmath/tensor.hpp) | Compile-time N-dimensional `Tensor<T, Ds...>` with element-wise arithmetic, Hadamard product (`^`), scalar ops, `random()`, and `near_zero()`. | [`examples/tensor/`](examples/tensor/) |
-| [`matrix.hpp`](bigmath/matrix.hpp) | Fixed-size `Matrix<T, N, M>` built on `Tensor` with multiplication, `transpose()`, `determinant()`, `inverse()` (`core::Result`), and `Mat{2,3,4}{f,d,i}` aliases. | [`examples/matrix/`](examples/matrix/) |
-| [`vector.hpp`](bigmath/vector.hpp) | Column `Vector<T, N>` built on `Matrix` with `.x()/.y()/.z()/.w()`, `dot()`, `cross()`, `length()`, `normalize()`, `distance()`, and `Vec{1..4}{f,d,i}` aliases. | [`examples/vector/`](examples/vector/) |
-| [`color.hpp`](bigmath/color.hpp) | Packed 32-bit RGBA `Color` with `uint8_t`, clamped `int`, normalized `float` `[0.0, 1.0]` constructors/accessors, and predefined colors. | [`examples/color/`](examples/color/) |
+| [`common.hpp`](bmath/common.hpp) | Common math utilities: `random<T>()`, `radians()`, and `degrees()`. | [`examples/transform/`](examples/transform/) |
+| [`tensor.hpp`](bmath/tensor.hpp) | Compile-time N-dimensional `Tensor<T, Ds...>` with element-wise arithmetic, Hadamard product (`^`), scalar ops, `random()`, and `near_zero()`. | [`examples/tensor/`](examples/tensor/) |
+| [`matrix.hpp`](bmath/matrix.hpp) | Fixed-size `Matrix<T, N, M>` built on `Tensor` with multiplication, `transpose()`, `determinant()`, `inverse()` (`core::Result`), and `Mat{2,3,4}{f,d,i}` aliases. | [`examples/matrix/`](examples/matrix/) |
+| [`vector.hpp`](bmath/vector.hpp) | Column `Vector<T, N>` built on `Matrix` with `.x()/.y()/.z()/.w()`, `dot()`, `cross()`, `length()`, `normalize()`, `distance()`, and `Vec{1..4}{f,d,i}` aliases. | [`examples/vector/`](examples/vector/) |
+| [`transform.hpp`](bmath/transform.hpp) | 2D/3D affine and camera transforms: `translate()`, `scale()`, `rotate()`, `view()`, `perspective()`, and `ortho()`. | [`examples/transform/`](examples/transform/) |
+| [`color.hpp`](bmath/color.hpp) | Packed 32-bit RGBA `Color` with `uint8_t`, clamped `int`, normalized `float` `[0.0, 1.0]` constructors/accessors, and predefined colors. | [`examples/color/`](examples/color/) |
 
 > For complete, runnable code examples for each module, refer to the [`examples/`](examples/) directory.
 
@@ -133,6 +135,7 @@ Run any of the generated examples:
 ./build/examples/tensor
 ./build/examples/matrix
 ./build/examples/vector
+./build/examples/transform
 ./build/examples/color
 ```
 
