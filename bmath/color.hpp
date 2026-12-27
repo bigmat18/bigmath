@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <ostream>
+#include <format>
 
 namespace bmath {
 
@@ -158,3 +159,16 @@ inline std::ostream& operator<<(std::ostream& os, const Color& c) {
 }
 
 } // namespace bmath
+
+template <>
+struct std::formatter<bmath::Color> {
+
+    constexpr auto parse(std::format_parse_context& ctx) {
+        return ctx.begin();
+    }
+
+    auto format(const bmath::Color& color, std::format_context& ctx) const {
+        return std::format_to(ctx.out(), "({}, {}, {}, {})", 
+                color.r(), color.g(), color.b(), color.a());
+    }
+};

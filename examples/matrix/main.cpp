@@ -16,12 +16,14 @@ int main() {
         {1.0f, 0.0f, 2.0f}
     };
 
+    std::println("Matrix:\n{}", m);
+
     std::cout << "Identity 3x3:\n" << id << "\n\n";
     std::cout << "Ones 2x2:\n" << ones << "\n\n";
     std::cout << "Matrix m:\n" << m << "\n\n";
 
-    // C++23 multidimensional subscript operator[] and operator()
-    std::println("m(0, 1) = {}, m[2, 2] = {}", m(0, 1), m[2, 2]);
+    // Multidimensional subscript operator[][]
+    std::println("m[0][1] = {}, m[2][2] = {}", m[0][1], m[2][2]);
 
     // Arithmetic preserves Matrix type & raw data pointer access
     auto m_sum = m + id;
@@ -29,7 +31,7 @@ int main() {
     static_assert(std::is_same_v<decltype(m_sum), Mat3f>);
     static_assert(std::is_same_v<decltype(m_scaled), Mat3f>);
     static_assert(std::is_same_v<decltype(-m), Mat3f>);
-    std::println("m.data()[0] = {}, value_ptr(m_scaled)[0] = {}", m.data()[0], value_ptr(m_scaled)[0]);
+    std::println("m.data()[0] = {}, m_scaled.data()[0] = {}", m.data()[0], m_scaled.data()[0]);
 
     // Unsigned matrix alias
     Mat2u u_mat{{1u, 2u}, {3u, 4u}};
@@ -68,11 +70,11 @@ int main() {
 
     // Larger matrix (>4x4 uses Gaussian elimination)
     auto m5 = Matrix<double, 5, 5>::identity();
-    m5(0, 4) = 2.0;
-    m5(1, 3) = -1.0;
+    m5[0][4] = 2.0;
+    m5[1][3] = -1.0;
     std::println("5x5 det = {}", m5.determinant());
     auto m5_inv = UNWRAP(m5.inverse());
-    std::println("5x5 inverse (0,4) = {}", m5_inv(0, 4));
+    std::println("5x5 inverse [0][4] = {}", m5_inv[0][4]);
 
     return 0;
 }

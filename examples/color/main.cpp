@@ -11,6 +11,11 @@ int main() {
     constexpr Color red = Color::red();
     constexpr Color green = Color::green();
     constexpr Color blue = Color::blue();
+
+    std::println("Red: {}", red);
+    std::println("Green: {}", green);
+    std::println("Blue: {}", blue);
+
     std::cout << "Red:   " << red   << "\n";
     std::cout << "Green: " << green << "\n";
     std::cout << "Blue:  " << blue  << "\n";

@@ -4,6 +4,7 @@
 #include <cmath>
 #include <concepts>
 #include <cstddef>
+#include <span>
 #include <type_traits>
 #include <utility>
 #include <core/massert.hpp>
@@ -17,7 +18,27 @@ class Tensor {
 public:
     using value_type = T;
     using tensor_type = Tensor<T, Ds...>;
+
+    static constexpr std::array<std::size_t, sizeof...(Ds)> Dims = {Ds...};
     static constexpr std::size_t TotalSize = (1 * ... * Ds);
+
+    template <bool IsConst, std::size_t FirstDim, std::size_t...RestDims>
+    struct TensorView {
+        using Ptr = std::conditional_t<IsConst, const T*, T*>;
+        using Ref = std::conditional_t<IsConst, const T&, T&>;
+
+        Ptr data;
+
+        constexpr decltype(auto) operator[](std::size_t idx) const {
+            massert(idx < FirstDim, "Index out of bounds in Tensor");
+            if constexpr (sizeof...(RestDims) == 0) {
+                return static_cast<Ref>(data[idx]);
+            } else {
+                constexpr std::size_t stride = (RestDims * ...);
+                return TensorView<IsConst, RestDims...>{data + idx * stride};
+            }
+        }
+    };
 
 protected:
     static_assert(((Ds > 0) && ...), "Matrix dimensions must be strictly positive");
@@ -38,14 +59,12 @@ public:
         m_Data.fill(fill_value);
     }
 
-    constexpr T& operator[](std::size_t i) {
-        massert(i < TotalSize, "Index out of bounds in Tensor");
-        return m_Data[i];
+    constexpr decltype(auto) operator[](std::size_t i) {
+        return TensorView<false, Ds...>(m_Data.data())[i];
     }
 
-    constexpr const T& operator[](std::size_t i) const {
-        massert(i < TotalSize, "Index out of bounds in Tensor");
-        return m_Data[i];
+    constexpr decltype(auto) operator[](std::size_t i) const {
+        return TensorView<true, Ds...>(m_Data.data())[i];
     }
 
     constexpr T* data() noexcept { return m_Data.data(); }
@@ -158,18 +177,6 @@ concept CompatibleTensors =
     (std::derived_from<A, B> || std::derived_from<B, A>);
 
 } // namespace detail
-
-// ===== Raw Data Pointer Access =====
-
-template<typename T, std::size_t... Ds>
-constexpr T* value_ptr(Tensor<T, Ds...>& t) noexcept {
-    return t.data();
-}
-
-template<typename T, std::size_t... Ds>
-constexpr const T* value_ptr(const Tensor<T, Ds...>& t) noexcept {
-    return t.data();
-}
 
 // ===== Binary Arithmetic Operators (preserve derived type: Tensor / Matrix / Vector) =====
 

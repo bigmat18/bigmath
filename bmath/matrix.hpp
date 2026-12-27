@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <initializer_list>
 #include <ostream>
+#include <format>
 #include <type_traits>
 #include <utility>
 
@@ -55,7 +56,7 @@ public:
             std::size_t c = 0;
             for (const auto& val : row_list) {
                 if (c >= M) break;
-                (*this)(r, c) = val;
+                (*this)[r][c] = val;
                 ++c;
             }
             ++r;
@@ -73,7 +74,7 @@ public:
     static constexpr Matrix identity() requires (N == M) {
         Matrix res{};
         for (std::size_t i = 0; i < N; ++i) {
-            res(i, i) = static_cast<T>(1);
+            res[i][i] = static_cast<T>(1);
         }
         return res;
     }
@@ -85,36 +86,6 @@ public:
     static constexpr std::size_t cols() noexcept { return M; }
     static constexpr bool is_square() noexcept { return N == M; }
 
-    constexpr T& operator()(std::size_t r, std::size_t c) {
-        massert(r < N && c < M, "Matrix index out of bounds");
-        return this->m_Data[r * M + c];
-    }
-
-    constexpr const T& operator()(std::size_t r, std::size_t c) const {
-        massert(r < N && c < M, "Matrix index out of bounds");
-        return this->m_Data[r * M + c];
-    }
-
-    constexpr T& operator[](std::size_t r, std::size_t c) {
-        massert(r < N && c < M, "Matrix index out of bounds");
-        return this->m_Data[r * M + c];
-    }
-
-    constexpr const T& operator[](std::size_t r, std::size_t c) const {
-        massert(r < N && c < M, "Matrix index out of bounds");
-        return this->m_Data[r * M + c];
-    }
-
-    constexpr T& at(std::size_t r, std::size_t c) {
-        massert(r < N && c < M, "Matrix index out of bounds");
-        return this->m_Data[r * M + c];
-    }
-
-    constexpr const T& at(std::size_t r, std::size_t c) const {
-        massert(r < N && c < M, "Matrix index out of bounds");
-        return this->m_Data[r * M + c];
-    }
-
     // ===== Matrix x Matrix Multiplication (Linear Algebra: A x B) =====
 
     template<std::size_t P>
@@ -122,9 +93,9 @@ public:
         Matrix<T, N, P> result{};
         for (std::size_t i = 0; i < N; ++i) {
             for (std::size_t k = 0; k < M; ++k) {
-                const T aik = (*this)(i, k);
+                const T aik = (*this)[i][k];
                 for (std::size_t j = 0; j < P; ++j) {
-                    result(i, j) += aik * other(k, j);
+                    result[i][j] += aik * other[k][j];
                 }
             }
         }
@@ -142,7 +113,7 @@ public:
         Matrix<T, M, N> result{};
         for (std::size_t i = 0; i < N; ++i) {
             for (std::size_t j = 0; j < M; ++j) {
-                result(j, i) = (*this)(i, j);
+                result[j][i] = (*this)[i][j];
             }
         }
         return result;
@@ -151,33 +122,33 @@ public:
     // ===== Determinant =====
 
     constexpr T determinant() const requires (N == M) && (N == 1) {
-        return (*this)(0, 0);
+        return (*this)[0][0];
     }
 
     constexpr T determinant() const requires (N == M) && (N == 2) {
-        return (*this)(0, 0) * (*this)(1, 1) - (*this)(0, 1) * (*this)(1, 0);
+        return (*this)[0][0] * (*this)[1][1] - (*this)[0][1] * (*this)[1][0];
     }
 
     constexpr T determinant() const requires (N == M) && (N == 3) {
-        return (*this)(0, 0) * ((*this)(1, 1) * (*this)(2, 2) - (*this)(1, 2) * (*this)(2, 1))
-             - (*this)(0, 1) * ((*this)(1, 0) * (*this)(2, 2) - (*this)(1, 2) * (*this)(2, 0))
-             + (*this)(0, 2) * ((*this)(1, 0) * (*this)(2, 1) - (*this)(1, 1) * (*this)(2, 0));
+        return (*this)[0][0] * ((*this)[1][1] * (*this)[2][2] - (*this)[1][2] * (*this)[2][1])
+             - (*this)[0][1] * ((*this)[1][0] * (*this)[2][2] - (*this)[1][2] * (*this)[2][0])
+             + (*this)[0][2] * ((*this)[1][0] * (*this)[2][1] - (*this)[1][1] * (*this)[2][0]);
     }
 
     constexpr T determinant() const requires (N == M) && (N == 4) {
-        const T s0 = (*this)(0, 0) * (*this)(1, 1) - (*this)(1, 0) * (*this)(0, 1);
-        const T s1 = (*this)(0, 0) * (*this)(1, 2) - (*this)(1, 0) * (*this)(0, 2);
-        const T s2 = (*this)(0, 0) * (*this)(1, 3) - (*this)(1, 0) * (*this)(0, 3);
-        const T s3 = (*this)(0, 1) * (*this)(1, 2) - (*this)(1, 1) * (*this)(0, 2);
-        const T s4 = (*this)(0, 1) * (*this)(1, 3) - (*this)(1, 1) * (*this)(0, 3);
-        const T s5 = (*this)(0, 2) * (*this)(1, 3) - (*this)(1, 2) * (*this)(0, 3);
+        const T s0 = (*this)[0][0] * (*this)[1][1] - (*this)[1][0] * (*this)[0][1];
+        const T s1 = (*this)[0][0] * (*this)[1][2] - (*this)[1][0] * (*this)[0][2];
+        const T s2 = (*this)[0][0] * (*this)[1][3] - (*this)[1][0] * (*this)[0][3];
+        const T s3 = (*this)[0][1] * (*this)[1][2] - (*this)[1][1] * (*this)[0][2];
+        const T s4 = (*this)[0][1] * (*this)[1][3] - (*this)[1][1] * (*this)[0][3];
+        const T s5 = (*this)[0][2] * (*this)[1][3] - (*this)[1][2] * (*this)[0][3];
 
-        const T c5 = (*this)(2, 2) * (*this)(3, 3) - (*this)(3, 2) * (*this)(2, 3);
-        const T c4 = (*this)(2, 1) * (*this)(3, 3) - (*this)(3, 1) * (*this)(2, 3);
-        const T c3 = (*this)(2, 1) * (*this)(3, 2) - (*this)(3, 1) * (*this)(2, 2);
-        const T c2 = (*this)(2, 0) * (*this)(3, 3) - (*this)(3, 0) * (*this)(2, 3);
-        const T c1 = (*this)(2, 0) * (*this)(3, 2) - (*this)(3, 0) * (*this)(2, 2);
-        const T c0 = (*this)(2, 0) * (*this)(3, 1) - (*this)(3, 0) * (*this)(2, 1);
+        const T c5 = (*this)[2][2] * (*this)[3][3] - (*this)[3][2] * (*this)[2][3];
+        const T c4 = (*this)[2][1] * (*this)[3][3] - (*this)[3][1] * (*this)[2][3];
+        const T c3 = (*this)[2][1] * (*this)[3][2] - (*this)[3][1] * (*this)[2][2];
+        const T c2 = (*this)[2][0] * (*this)[3][3] - (*this)[3][0] * (*this)[2][3];
+        const T c1 = (*this)[2][0] * (*this)[3][2] - (*this)[3][0] * (*this)[2][2];
+        const T c0 = (*this)[2][0] * (*this)[3][1] - (*this)[3][0] * (*this)[2][1];
 
         return s0 * c5 - s1 * c4 + s2 * c3 + s3 * c2 - s4 * c1 + s5 * c0;
     }
@@ -190,30 +161,30 @@ public:
             std::size_t pivot = i;
             for (std::size_t j = i + 1; j < N; ++j) {
                 using std::abs;
-                if (abs(a(j, i)) > abs(a(pivot, i))) {
+                if (abs(a[j][i]) > abs(a[pivot][i])) {
                     pivot = j;
                 }
             }
 
             using std::abs;
-            if (abs(a(pivot, i)) == static_cast<T>(0)) {
+            if (abs(a[pivot][i]) == static_cast<T>(0)) {
                 return static_cast<T>(0);
             }
 
             if (pivot != i) {
                 for (std::size_t k = 0; k < N; ++k) {
-                    std::swap(a(i, k), a(pivot, k));
+                    std::swap(a[i][k], a[pivot][k]);
                 }
                 det = -det;
             }
 
-            det *= a(i, i);
-            const T pivot_val = a(i, i);
+            det *= a[i][i];
+            const T pivot_val = a[i][i];
 
             for (std::size_t j = i + 1; j < N; ++j) {
-                const T factor = a(j, i) / pivot_val;
+                const T factor = a[j][i] / pivot_val;
                 for (std::size_t k = i + 1; k < N; ++k) {
-                    a(j, k) -= factor * a(i, k);
+                    a[j][k] -= factor * a[i][k];
                 }
             }
         }
@@ -223,9 +194,9 @@ public:
     // ===== Inverse =====
 
     constexpr core::Result<Matrix<T, 1, 1>> inverse() const requires (N == M) && (N == 1) {
-        REQUIRE((*this)(0, 0) != static_cast<T>(0), "Matrix is singular: determinant is zero", 1);
+        REQUIRE((*this)[0][0] != static_cast<T>(0), "Matrix is singular: determinant is zero", 1);
         Matrix<T, 1, 1> res{};
-        res(0, 0) = static_cast<T>(1) / (*this)(0, 0);
+        res[0][0] = static_cast<T>(1) / (*this)[0][0];
         return res;
     }
 
@@ -234,10 +205,10 @@ public:
         REQUIRE(det != static_cast<T>(0), "Matrix is singular: determinant is zero", 1);
         const T inv_det = static_cast<T>(1) / det;
         Matrix<T, 2, 2> res{};
-        res(0, 0) =  (*this)(1, 1) * inv_det;
-        res(0, 1) = -(*this)(0, 1) * inv_det;
-        res(1, 0) = -(*this)(1, 0) * inv_det;
-        res(1, 1) =  (*this)(0, 0) * inv_det;
+        res[0][0] =  (*this)[1][1] * inv_det;
+        res[0][1] = -(*this)[0][1] * inv_det;
+        res[1][0] = -(*this)[1][0] * inv_det;
+        res[1][1] =  (*this)[0][0] * inv_det;
         return res;
     }
 
@@ -246,59 +217,59 @@ public:
         REQUIRE(det != static_cast<T>(0), "Matrix is singular: determinant is zero", 1);
         const T inv_det = static_cast<T>(1) / det;
         Matrix<T, 3, 3> res{};
-        res(0, 0) = ((*this)(1, 1) * (*this)(2, 2) - (*this)(1, 2) * (*this)(2, 1)) * inv_det;
-        res(0, 1) = ((*this)(0, 2) * (*this)(2, 1) - (*this)(0, 1) * (*this)(2, 2)) * inv_det;
-        res(0, 2) = ((*this)(0, 1) * (*this)(1, 2) - (*this)(0, 2) * (*this)(1, 1)) * inv_det;
+        res[0][0] = ((*this)[1][1] * (*this)[2][2] - (*this)[1][2] * (*this)[2][1]) * inv_det;
+        res[0][1] = ((*this)[0][2] * (*this)[2][1] - (*this)[0][1] * (*this)[2][2]) * inv_det;
+        res[0][2] = ((*this)[0][1] * (*this)[1][2] - (*this)[0][2] * (*this)[1][1]) * inv_det;
 
-        res(1, 0) = ((*this)(1, 2) * (*this)(2, 0) - (*this)(1, 0) * (*this)(2, 2)) * inv_det;
-        res(1, 1) = ((*this)(0, 0) * (*this)(2, 2) - (*this)(0, 2) * (*this)(2, 0)) * inv_det;
-        res(1, 2) = ((*this)(0, 2) * (*this)(1, 0) - (*this)(0, 0) * (*this)(1, 2)) * inv_det;
+        res[1][0] = ((*this)[1][2] * (*this)[2][0] - (*this)[1][0] * (*this)[2][2]) * inv_det;
+        res[1][1] = ((*this)[0][0] * (*this)[2][2] - (*this)[0][2] * (*this)[2][0]) * inv_det;
+        res[1][2] = ((*this)[0][2] * (*this)[1][0] - (*this)[0][0] * (*this)[1][2]) * inv_det;
 
-        res(2, 0) = ((*this)(1, 0) * (*this)(2, 1) - (*this)(1, 1) * (*this)(2, 0)) * inv_det;
-        res(2, 1) = ((*this)(0, 1) * (*this)(2, 0) - (*this)(0, 0) * (*this)(2, 1)) * inv_det;
-        res(2, 2) = ((*this)(0, 0) * (*this)(1, 1) - (*this)(0, 1) * (*this)(1, 0)) * inv_det;
+        res[2][0] = ((*this)[1][0] * (*this)[2][1] - (*this)[1][1] * (*this)[2][0]) * inv_det;
+        res[2][1] = ((*this)[0][1] * (*this)[2][0] - (*this)[0][0] * (*this)[2][1]) * inv_det;
+        res[2][2] = ((*this)[0][0] * (*this)[1][1] - (*this)[0][1] * (*this)[1][0]) * inv_det;
         return res;
     }
 
     constexpr core::Result<Matrix<T, 4, 4>> inverse() const requires (N == M) && (N == 4) {
-        const T s0 = (*this)(0, 0) * (*this)(1, 1) - (*this)(1, 0) * (*this)(0, 1);
-        const T s1 = (*this)(0, 0) * (*this)(1, 2) - (*this)(1, 0) * (*this)(0, 2);
-        const T s2 = (*this)(0, 0) * (*this)(1, 3) - (*this)(1, 0) * (*this)(0, 3);
-        const T s3 = (*this)(0, 1) * (*this)(1, 2) - (*this)(1, 1) * (*this)(0, 2);
-        const T s4 = (*this)(0, 1) * (*this)(1, 3) - (*this)(1, 1) * (*this)(0, 3);
-        const T s5 = (*this)(0, 2) * (*this)(1, 3) - (*this)(1, 2) * (*this)(0, 3);
+        const T s0 = (*this)[0][0] * (*this)[1][1] - (*this)[1][0] * (*this)[0][1];
+        const T s1 = (*this)[0][0] * (*this)[1][2] - (*this)[1][0] * (*this)[0][2];
+        const T s2 = (*this)[0][0] * (*this)[1][3] - (*this)[1][0] * (*this)[0][3];
+        const T s3 = (*this)[0][1] * (*this)[1][2] - (*this)[1][1] * (*this)[0][2];
+        const T s4 = (*this)[0][1] * (*this)[1][3] - (*this)[1][1] * (*this)[0][3];
+        const T s5 = (*this)[0][2] * (*this)[1][3] - (*this)[1][2] * (*this)[0][3];
 
-        const T c5 = (*this)(2, 2) * (*this)(3, 3) - (*this)(3, 2) * (*this)(2, 3);
-        const T c4 = (*this)(2, 1) * (*this)(3, 3) - (*this)(3, 1) * (*this)(2, 3);
-        const T c3 = (*this)(2, 1) * (*this)(3, 2) - (*this)(3, 1) * (*this)(2, 2);
-        const T c2 = (*this)(2, 0) * (*this)(3, 3) - (*this)(3, 0) * (*this)(2, 3);
-        const T c1 = (*this)(2, 0) * (*this)(3, 2) - (*this)(3, 0) * (*this)(2, 2);
-        const T c0 = (*this)(2, 0) * (*this)(3, 1) - (*this)(3, 0) * (*this)(2, 1);
+        const T c5 = (*this)[2][2] * (*this)[3][3] - (*this)[3][2] * (*this)[2][3];
+        const T c4 = (*this)[2][1] * (*this)[3][3] - (*this)[3][1] * (*this)[2][3];
+        const T c3 = (*this)[2][1] * (*this)[3][2] - (*this)[3][1] * (*this)[2][2];
+        const T c2 = (*this)[2][0] * (*this)[3][3] - (*this)[3][0] * (*this)[2][3];
+        const T c1 = (*this)[2][0] * (*this)[3][2] - (*this)[3][0] * (*this)[2][2];
+        const T c0 = (*this)[2][0] * (*this)[3][1] - (*this)[3][0] * (*this)[2][1];
 
         const T det = s0 * c5 - s1 * c4 + s2 * c3 + s3 * c2 - s4 * c1 + s5 * c0;
         REQUIRE(det != static_cast<T>(0), "Matrix is singular: determinant is zero", 1);
         const T inv_det = static_cast<T>(1) / det;
 
         Matrix<T, 4, 4> res{};
-        res(0, 0) =  ((*this)(1, 1) * c5 - (*this)(1, 2) * c4 + (*this)(1, 3) * c3) * inv_det;
-        res(0, 1) = (-(*this)(0, 1) * c5 + (*this)(0, 2) * c4 - (*this)(0, 3) * c3) * inv_det;
-        res(0, 2) =  ((*this)(3, 1) * s5 - (*this)(3, 2) * s4 + (*this)(3, 3) * s3) * inv_det;
-        res(0, 3) = (-(*this)(2, 1) * s5 + (*this)(2, 2) * s4 - (*this)(2, 3) * s3) * inv_det;
+        res[0][0] =  ((*this)[1][1] * c5 - (*this)[1][2] * c4 + (*this)[1][3] * c3) * inv_det;
+        res[0][1] = (-(*this)[0][1] * c5 + (*this)[0][2] * c4 - (*this)[0][3] * c3) * inv_det;
+        res[0][2] =  ((*this)[3][1] * s5 - (*this)[3][2] * s4 + (*this)[3][3] * s3) * inv_det;
+        res[0][3] = (-(*this)[2][1] * s5 + (*this)[2][2] * s4 - (*this)[2][3] * s3) * inv_det;
 
-        res(1, 0) = (-(*this)(1, 0) * c5 + (*this)(1, 2) * c2 - (*this)(1, 3) * c1) * inv_det;
-        res(1, 1) =  ((*this)(0, 0) * c5 - (*this)(0, 2) * c2 + (*this)(0, 3) * c1) * inv_det;
-        res(1, 2) = (-(*this)(3, 0) * s5 + (*this)(3, 2) * s2 - (*this)(3, 3) * s1) * inv_det;
-        res(1, 3) =  ((*this)(2, 0) * s5 - (*this)(2, 2) * s2 + (*this)(2, 3) * s1) * inv_det;
+        res[1][0] = (-(*this)[1][0] * c5 + (*this)[1][2] * c2 - (*this)[1][3] * c1) * inv_det;
+        res[1][1] =  ((*this)[0][0] * c5 - (*this)[0][2] * c2 + (*this)[0][3] * c1) * inv_det;
+        res[1][2] = (-(*this)[3][0] * s5 + (*this)[3][2] * s2 - (*this)[3][3] * s1) * inv_det;
+        res[1][3] =  ((*this)[2][0] * s5 - (*this)[2][2] * s2 + (*this)[2][3] * s1) * inv_det;
 
-        res(2, 0) =  ((*this)(1, 0) * c4 - (*this)(1, 1) * c2 + (*this)(1, 3) * c0) * inv_det;
-        res(2, 1) = (-(*this)(0, 0) * c4 + (*this)(0, 1) * c2 - (*this)(0, 3) * c0) * inv_det;
-        res(2, 2) =  ((*this)(3, 0) * s4 - (*this)(3, 1) * s2 + (*this)(3, 3) * s0) * inv_det;
-        res(2, 3) = (-(*this)(2, 0) * s4 + (*this)(2, 1) * s2 - (*this)(2, 3) * s0) * inv_det;
+        res[2][0] =  ((*this)[1][0] * c4 - (*this)[1][1] * c2 + (*this)[1][3] * c0) * inv_det;
+        res[2][1] = (-(*this)[0][0] * c4 + (*this)[0][1] * c2 - (*this)[0][3] * c0) * inv_det;
+        res[2][2] =  ((*this)[3][0] * s4 - (*this)[3][1] * s2 + (*this)[3][3] * s0) * inv_det;
+        res[2][3] = (-(*this)[2][0] * s4 + (*this)[2][1] * s2 - (*this)[2][3] * s0) * inv_det;
 
-        res(3, 0) = (-(*this)(1, 0) * c3 + (*this)(1, 1) * c1 - (*this)(1, 2) * c0) * inv_det;
-        res(3, 1) =  ((*this)(0, 0) * c3 - (*this)(0, 1) * c1 + (*this)(0, 2) * c0) * inv_det;
-        res(3, 2) = (-(*this)(3, 0) * s3 + (*this)(3, 1) * s1 - (*this)(3, 2) * s0) * inv_det;
-        res(3, 3) =  ((*this)(2, 0) * s3 - (*this)(2, 1) * s1 + (*this)(2, 2) * s0) * inv_det;
+        res[3][0] = (-(*this)[1][0] * c3 + (*this)[1][1] * c1 - (*this)[1][2] * c0) * inv_det;
+        res[3][1] =  ((*this)[0][0] * c3 - (*this)[0][1] * c1 + (*this)[0][2] * c0) * inv_det;
+        res[3][2] = (-(*this)[3][0] * s3 + (*this)[3][1] * s1 - (*this)[3][2] * s0) * inv_det;
+        res[3][3] =  ((*this)[2][0] * s3 - (*this)[2][1] * s1 + (*this)[2][2] * s0) * inv_det;
 
         return res;
     }
@@ -311,34 +282,34 @@ public:
             std::size_t pivot = i;
             for (std::size_t j = i + 1; j < N; ++j) {
                 using std::abs;
-                if (abs(a(j, i)) > abs(a(pivot, i))) {
+                if (abs(a[j][i]) > abs(a[pivot][i])) {
                     pivot = j;
                 }
             }
 
             using std::abs;
-            REQUIRE(abs(a(pivot, i)) != static_cast<T>(0), "Matrix is singular: determinant is zero", 1);
+            REQUIRE(abs(a[pivot][i]) != static_cast<T>(0), "Matrix is singular: determinant is zero", 1);
 
             if (pivot != i) {
                 for (std::size_t k = 0; k < N; ++k) {
-                    std::swap(a(i, k), a(pivot, k));
-                    std::swap(inv(i, k), inv(pivot, k));
+                    std::swap(a[i][k], a[pivot][k]);
+                    std::swap(inv[i][k], inv[pivot][k]);
                 }
             }
 
-            const T pivot_val = a(i, i);
+            const T pivot_val = a[i][i];
             const T inv_pivot = static_cast<T>(1) / pivot_val;
             for (std::size_t k = 0; k < N; ++k) {
-                a(i, k) *= inv_pivot;
-                inv(i, k) *= inv_pivot;
+                a[i][k] *= inv_pivot;
+                inv[i][k] *= inv_pivot;
             }
 
             for (std::size_t j = 0; j < N; ++j) {
                 if (j != i) {
-                    const T factor = a(j, i);
+                    const T factor = a[j][i];
                     for (std::size_t k = 0; k < N; ++k) {
-                        a(j, k) -= factor * a(i, k);
-                        inv(j, k) -= factor * inv(i, k);
+                        a[j][k] -= factor * a[i][k];
+                        inv[j][k] -= factor * inv[i][k];
                     }
                 }
             }
@@ -370,13 +341,14 @@ std::ostream& operator<<(std::ostream& os, const Matrix<T, N, M>& mat) {
     for (std::size_t i = 0; i < N; ++i) {
         os << "  [";
         for (std::size_t j = 0; j < M; ++j) {
-            os << mat(i, j) << (j + 1 < M ? ", " : "");
+            os << mat[i][j] << (j + 1 < M ? ", " : "");
         }
         os << "]" << (i + 1 < N ? ",\n" : "\n");
     }
     os << "]";
     return os;
 }
+
 
 using Mat2f = Matrix<float, 2, 2>;
 using Mat3f = Matrix<float, 3, 3>;
@@ -395,3 +367,31 @@ using Mat3u = Matrix<unsigned int, 3, 3>;
 using Mat4u = Matrix<unsigned int, 4, 4>;
 
 } // namespace bmath
+
+template <typename T, std::size_t N, std::size_t M>
+struct std::formatter<bmath::Matrix<T, N, M>> {
+
+    constexpr auto parse(std::format_parse_context& ctx) {
+        return ctx.begin();
+    }
+
+    auto format(const bmath::Matrix<T, N, M>& m, std::format_context& ctx) const {
+        auto out = ctx.out();
+
+        for (std::size_t i = 0; i < N; ++i) {
+            out = std::format_to(out, "[");
+            for (std::size_t j = 0; j < M; ++j) {
+                if (j > 0) {
+                    out = std::format_to(out, ", ");
+                }
+                out = std::format_to(out, "{}", m[i][j]);
+            }
+            out = std::format_to(out, "]");
+            if (i + 1 < N) {
+                out = std::format_to(out, "\n");
+            }
+        }
+
+        return out;
+    }
+};

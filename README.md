@@ -5,7 +5,7 @@ A lightweight, header-only C++ math utility library providing fixed-size tensors
 - **Header-Only & Constexpr-Friendly**: Fixed-size, stack-allocated math types (`Tensor`, `Matrix`, `Vector`, `Color`) with zero dynamic allocations.
 - **Safe Diagnostics & Error Handling**: Leverages `cpp-core-utils` (`massert` and `core::Result`) for bounds checking and fallible linear algebra operations like matrix inversion.
 - **Nix-First Workflow**: First-class support for Nix (Flakes & Derivations), providing hermetic builds, reproducible development shells, and automatic dependency propagation into downstream CMake projects.
-- **Modern C++**: Uses C++23/C++26 features such as concepts/`requires` clauses, multidimensional `operator[r, c]`, and `std::expected`-based results.
+- **Modern C++**: Uses C++23/C++26 features such as concepts/`requires` clauses, deducing `this`, recursive `TensorView` chained `operator[]` (`m[r][c]`), and `std::expected`-based results.
 - **UNIX Focused**: Tailored for Linux and macOS environments (Windows compatibility is not guaranteed).
 
 ## Features
@@ -16,7 +16,7 @@ All headers live in [`bmath/`](bmath/) under the `bmath` namespace and are insta
 | :--- | :--- | :--- |
 | [`bmath.hpp`](bmath/bmath.hpp) | Umbrella header including all `bmath` modules (`#include <bmath/bmath.hpp>`). | — |
 | [`common.hpp`](bmath/common.hpp) | Common math utilities: `random<T>()`, `radians()`, and `degrees()`. | [`examples/transform/`](examples/transform/) |
-| [`tensor.hpp`](bmath/tensor.hpp) | Compile-time N-dimensional `Tensor<T, Ds...>` with type-preserving arithmetic, Hadamard product (`^`), scalar ops, `.data()` / `value_ptr()`, `random()`, and `near_zero()`. | [`examples/tensor/`](examples/tensor/) |
+| [`tensor.hpp`](bmath/tensor.hpp) | Compile-time N-dimensional `Tensor<T, Ds...>` with chained `operator[]` (`TensorView`), type-preserving arithmetic, Hadamard product (`^`), scalar ops, `.data()`, `random()`, and `near_zero()`. | [`examples/tensor/`](examples/tensor/) |
 | [`matrix.hpp`](bmath/matrix.hpp) | Fixed-size `Matrix<T, N, M>` built on `Tensor` with multiplication, `transpose()`, `determinant()`, `inverse()` (`core::Result`), and `Mat{2,3,4}{f,d,i,u}` aliases. | [`examples/matrix/`](examples/matrix/) |
 | [`vector.hpp`](bmath/vector.hpp) | Column `Vector<T, N>` built on `Matrix` with `.x()/.y()/.z()/.w()`, `dot()`, `cross()`, `length()`, `normalize()`, `distance()`, and `Vec{1..4}{f,d,i,u}` aliases. | [`examples/vector/`](examples/vector/) |
 | [`transform.hpp`](bmath/transform.hpp) | 2D/3D affine and camera transforms: `translate()`, `scale()`, `rotate()`, `view()`, `perspective()`, and `ortho()`. | [`examples/transform/`](examples/transform/) |

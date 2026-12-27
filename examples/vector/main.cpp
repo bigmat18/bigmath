@@ -10,6 +10,8 @@ int main() {
     Vec3f a{1.0f, 2.0f, 3.0f};
     Vec3f b{4.0f, 5.0f, 6.0f};
 
+    std::println("Vector A: {}", a);
+
     std::cout << "a = " << a << ", b = " << b << "\n";
     std::println("a components: x={}, y={}, z={}", a.x(), a.y(), a.z());
 
@@ -35,10 +37,10 @@ int main() {
     Vec3f ortho_t = normalize(tangent - normal * dot(normal, tangent));
     std::cout << "Gram-Schmidt ortho tangent = " << ortho_t << "\n";
 
-    // Raw data pointer access (.data() and value_ptr)
+    // Raw data pointer access (.data())
     const float* raw_a = a.data();
-    const float* ptr_b = value_ptr(b);
-    std::println("a.data()[0] = {}, value_ptr(b)[2] = {}", raw_a[0], ptr_b[2]);
+    const float* ptr_b = b.data();
+    std::println("a.data()[0] = {}, b.data()[2] = {}", raw_a[0], ptr_b[2]);
 
     // Unsigned vector aliases
     Vec3u indices{0u, 1u, 2u};

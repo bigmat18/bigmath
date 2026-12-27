@@ -27,10 +27,18 @@ public:
 
     static constexpr std::size_t Dim = N;
 
-    using Matrix<T, N, 1>::operator[];
     using Matrix<T, N, 1>::operator*=;
-    using Matrix<T, N, 1>::operator();
     using Matrix<T, N, 1>::TotalSize;
+
+    constexpr T& operator[](std::size_t i) {
+        massert(i < N, "Index out of bounds in Vector");
+        return m_Data[i];
+    }
+
+    constexpr const T& operator[](std::size_t i) const {
+        massert(i < N, "Index out of bounds in Vector");
+        return m_Data[i];
+    }
 
     // --- Constructors ---
 
@@ -188,3 +196,27 @@ using Vec3u = Vector<unsigned int, 3>;
 using Vec4u = Vector<unsigned int, 4>;
 
 } // namespace bmath
+
+
+template <typename T, std::size_t N>
+struct std::formatter<bmath::Vector<T, N>> {
+
+    constexpr auto parse(std::format_parse_context& ctx) {
+        return ctx.begin();
+    }
+
+    auto format(const bmath::Vector<T, N>& v, std::format_context& ctx) const {
+        auto out = ctx.out();
+
+        out = std::format_to(out, "[");
+        for (std::size_t i = 0; i < N; ++i) {
+            if (i > 0) {
+                out = std::format_to(out, ", ");
+            }
+            out = std::format_to(out, "{}", v[i]);
+        }
+        out = std::format_to(out, "]");
+
+        return out;
+    }
+};
